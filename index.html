@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JUANDI TOUR – Quindío</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{ --primary:#0b1d3a; --accent-yellow:#ffcc00; --accent-red:#e63946; --bg:#f7f7fb; --text:#111 }
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial;background:var(--bg);color:var(--text)}
+header.hero{background:var(--primary);color:#fff;padding:28px 20px 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.flag{display:inline-grid;grid-template-rows:1fr 1fr 1fr;width:58px;height:38px;border-radius:6px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.flag span:nth-child(1){background:var(--accent-yellow)} .flag span:nth-child(2){background:#0444b3} .flag span:nth-child(3){background:var(--accent-red)}
+.kicker{font-weight:700;color:var(--accent-red);letter-spacing:.6px}
+.logo{height:42px;object-fit:contain}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1{margin:8px 0 6px;font-size:clamp(26px,5.6vw,52px)} header p{margin:0;opacity:.95;max-width:680px}
+nav.top{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+nav.top a{text-decoration:none;padding:10px 14px;border-radius:999px;background:#f0f3f9;color:#0b132b;font-weight:600;transition:transform .08s ease,box-shadow .2s ease}
+nav.top a:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.section{margin:24px 0} .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#1e2a78;font-weight:600}
+.card{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.06);display:grid;grid-template-columns:1fr;overflow:hidden}
+@media(min-width:880px){.card{grid-template-columns:1.1fr 1.4fr}.card:nth-child(even){grid-template-columns:1.4fr 1.1fr}.card:nth-child(even) .card-media{order:2}}
+.card-media{min-height:220px} .card-media img{width:100%;height:100%;object-fit:cover;display:block}
+.card-body{padding:20px 22px 10px} .card-body h3{margin:0 0 8px;font-size:clamp(20px,3.2vw,30px);color:var(--primary)} .card-body p{margin:6px 0;line-height:1.55}
+#map{height:460px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+footer{text-align:center;padding:24px 20px 40px;color:#333}
+.btn{--btn-bg:var(--accent-yellow);--btn-fg:#111;display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:none;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg);font-weight:800;letter-spacing:.2px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .08s ease,box-shadow .2s ease,opacity .2s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 36px rgba(0,0,0,.16)} .btn:active{transform:translateY(0);box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:.92}
+.btn-primary{--btn-bg:var(--accent-yellow);--btn-fg:#0b132b} .btn-secondary{--btn-bg:#fff;--btn-fg:#0b132b;border:2px solid #e8eefc} .btn-danger{--btn-bg:var(--accent-red);--btn-fg:#fff}
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div><div class="kicker">Estilo: moderno • minimalista</div><small>Paleta: azul marino, amarillo, rojo</small></div>
+        </div>
+        <div class="hotel-logo" aria-label="Logo Hotel Campestre Montecarlo">
+          <img class="logo" src="logo_hotel_montecarlo.png" alt="Hotel Campestre Montecarlo">
+        </div>
+      </div>
+      <h1>JUANDI TOUR</h1>
+      <p>Experiencias saliendo desde <strong>Hotel Campestre Montecarlo</strong>. Cultura cafetera, naturaleza y diversión con guías locales.</p>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="#tours"><span aria-hidden="true">🚐</span> Ver Tours</a>
+        <a class="btn btn-secondary" href="#mapa"><span aria-hidden="true">🗺️</span> Ver Mapa</a>
+        <a class="btn btn-danger" id="cta-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">📲</span> Reservar por WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="top" aria-label="Navegación principal">
+    <a href="#tours">Tours</a><a href="#mapa">Mapa</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a>
+  </nav>
+
+  <main id="main" class="wrap">
+    <section id="nosotros" class="section">
+      <h2>Quiénes somos</h2>
+      <p>JUANDI TOUR nace con el propósito de mostrar la cultura, los paisajes y la calidez del Quindío a través de recorridos auténticos y seguros.</p>
+    </section>
+
+    <section id="tours" class="section">
+      <h2>Tours destacados</h2>
+      <p class="pill">Todos los recorridos salen desde Hotel Campestre Montecarlo</p>
+      <div id="tours-list" class="section" aria-live="polite"></div>
+    </section>
+
+    <section id="mapa" class="section">
+      <h2>Mapa de recorridos</h2>
+      <div id="map"></div>
+    </section>
+
+    <section id="contacto" class="section">
+      <h2>Contacto</h2>
+      <p><strong>Punto de salida:</strong> Hotel Campestre Montecarlo (Quindío)</p>
+      <p>WhatsApp: <a id="contact-whatsapp" href="#" target="_blank" rel="noopener">573154137032</a></p>
+      <p>Email: <a id="contact-email" href="#">Agregar correo</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div id="qr-unico" aria-label="Código QR para abrir la página"></div>
+    <small>Escanéame para abrir esta página</small>
+    <p>¡Gracias por viajar con JUANDI TOUR!</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const CONTACT = { whatsappIntl: '573154137032', email: '' };
+    const waUrl = CONTACT.whatsappIntl ? `https://wa.me/${CONTACT.whatsappIntl}?text=Hola%20Juandi%20Tour%2C%20quiero%20reservar%20un%20recorrido` : '#';
+    const waBtn = document.getElementById('cta-whatsapp');
+    const waA = document.getElementById('contact-whatsapp');
+    if (waBtn) waBtn.href = waUrl;
+    if (waA) { waA.href = waUrl; waA.textContent = CONTACT.whatsappIntl || 'Agregar número'; }
+    const mailA = document.getElementById('contact-email');
+    if (mailA) mailA.href = CONTACT.email ? `mailto:${CONTACT.email}` : '#';
+
+    new QRCode(document.getElementById('qr-unico'), { text: window.location.href.split('#')[0], width: 128, height: 128 });
+
+    const IMG = {
+      cocora:   "cocora.jpg",
+      filandia: "filandia-recuca.jpg",
+      recuca:   "recuca-casa.jpg",
+      termales: "termales.jpg",
+      balsaje:  "balsaje.jpg"
+    };
+
+    const tours = [
+      { id:"tour-cocora-salento", title:"City Tour Opción 1 – Cocora y Salento",
+        summary:"Caminata por el Valle de Cocora y visita a Salento.", schedule:"Salida 8:00 AM | Regreso 5:00 PM", duration:"Día completo", includes:["Transporte","Guía local","Tiempo para fotos"], image:IMG.cocora },
+      { id:"tour-quimbaya-filandia-recuca", title:"City Tour Opción 2 – Quimbaya, Filandia y Finca Cafetera Recuca",
+        summary:"Filandia (mirador y artesanías), experiencia cafetera en la Finca Recuca y cierre en Quimbaya.",
+        schedule:"Salida 8:00 AM", duration:"Medio día – Día completo", includes:["Transporte","Guía especializado"], image:IMG.filandia },
+      { id:"tour-recuca-casa-al-reves-pueblo", title:"City Tour Opción 3 – Recuca (Finca Cafetera), Casa al Revés y Pueblo",
+        summary:"Inmersión cafetera en Recuca; fotos en la Casa al Revés; paseo por el pueblo cercano.",
+        schedule:"Salida 8:00 AM", duration:"Medio día", includes:["Transporte","Guía"], image:IMG.recuca },
+      { id:"tour-termas", title:"Termales",
+        summary:"Relájate en cálidas aguas termales; plan perfecto para desconectar y recargar energía.",
+        schedule:"Turno recomendado: 8:00 AM", duration:"2h 30m aprox.", includes:["Transporte","Guía"], image:IMG.termales },
+      { id:"tour-balsaje", title:"¡Nuevo! Balsaje por el Río La Vieja",
+        summary:"Balsas de guadua con paisajes cafeteros y baño opcional.",
+        schedule:"Salida 8:00 AM | Regreso 3:30 PM aprox.", duration:"Medio día – Día completo", includes:["Transporte","Guía fluvial","Chaleco","Seguro básico"], image:IMG.balsaje }
+    ];
+
+    (function renderTours(){
+      const container = document.getElementById('tours-list');
+      if (!container) return;
+      container.innerHTML = '';
+      tours.forEach(t => {
+        const sec = document.createElement('section');
+        sec.id = t.id; sec.className = 'section card'; sec.setAttribute('role','article');
+        sec.innerHTML = `
+          <div class="card-media"><img src="${t.image}" alt="${t.title}" loading="lazy"></div>
+          <div class="card-body">
+            <h3>${t.title}</h3>
+            <p>${t.summary}</p>
+            ${t.schedule ? `<p><strong>Horario:</strong> ${t.schedule}</p>` : ''}
+            ${t.duration ? `<p><strong>Duración:</strong> ${t.duration}</p>` : ''}
+            ${t.includes?.length ? `<p><strong>Incluye:</strong> ${t.includes.join(', ')}</p>` : ''}
+          </div>`;
+        container.appendChild(sec);
+      });
+    })();
+
+    (function initMap(){
+      if (!window.L) return;
+      const routes = {
+        "Hotel Campestre Montecarlo": [4.566, -75.751],
+        "Valle de Cocora": [4.637, -75.487],
+        "Salento": [4.637, -75.570],
+        "Filandia": [4.674, -75.659],
+        "Recuca": [4.514, -75.646],
+        "Quimbaya": [4.623, -75.763],
+        "Termales Santa Rosa": [4.870, -75.542],
+        "Puerto Alejandría (Balsaje)": [4.509, -75.806]
+      };
+      const el = document.getElementById('map');
+      if (!el) return;
+      const map = L.map('map').setView(routes["Hotel Campestre Montecarlo"], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      Object.entries(routes).forEach(([name, coord]) => L.marker(coord).addTo(map).bindPopup(name));
+      const colors = ['#e63946','#ffd166','#06d6a0','#118ab2'];
+      const tourRoutes = {
+        "tour-cocora-salento": ["Hotel Campestre Montecarlo","Salento","Valle de Cocora","Hotel Campestre Montecarlo"],
+        "tour-quimbaya-filandia-recuca": ["Hotel Campestre Montecarlo","Filandia","Recuca","Quimbaya","Hotel Campestre Montecarlo"],
+        "tour-balsaje": ["Hotel Campestre Montecarlo","Puerto Alejandría (Balsaje)","Hotel Campestre Montecarlo"]
+      };
+      let i = 0;
+      Object.values(tourRoutes).forEach(points => {
+        const latlngs = points.map(p => routes[p]);
+        L.polyline(latlngs, { weight: 4, opacity: .85, color: colors[i % colors.length] }).addTo(map);
+        i++;
+      });
+    })();
+  })();
+  </script>
+</body>
+</html>
